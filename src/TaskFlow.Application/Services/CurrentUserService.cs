@@ -26,5 +26,7 @@ public class CurrentUserService : ICurrentUserService
 
 			return userDto;
 		}
+
+		set;
 	}
 }

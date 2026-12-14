@@ -11,45 +11,72 @@ using Microsoft.AspNetCore.Authorization;
 [Route("api/[controller]")]
 public class TasksController : ControllerBase
 {
-    private readonly IMediator _mediator;
-    private readonly ICurrentUserService _currentUserService;
+	private readonly IMediator _mediator;
+	private readonly ICurrentUserService _currentUserService;
 
-    public TasksController(IMediator mediator, CurrentUserService currentUserService)
-    {
-        _mediator = mediator;
-        _currentUserService = currentUserService;
-    }
+	public TasksController(IMediator mediator, ICurrentUserService currentUserService)
+	{
+		_mediator = mediator;
+		_currentUserService = currentUserService;
+	}
 
-    [HttpGet]
-    public async Task<IActionResult> GetAsync()
-    {
-        var taskList = _mediator.Send(new GetTaskListQuery());
-        return Ok(taskList);
-    }
+	[HttpGet]
+	public async Task<IActionResult> GetAsync()
+	{
+		var taskList = await _mediator.Send(new GetTaskListQuery());
+		return Ok(taskList);
+	}
 
-    [HttpGet("/{id}")]
-    public async Task<IActionResult> GetById(Guid id)
-    {
-        var task = _mediator.Send(new GetTaskQuery(id));
+	[HttpGet("{id}")]
+	public async Task<IActionResult> GetById(Guid id)
+	{
+		var task = await _mediator.Send(new GetTaskQuery(id));
 
-        if (task == null)
-        {
-            return NotFound();
-        }
+		if (task == null)
+		{
+			return NotFound();
+		}
 
-        return Ok(task);
-    }
+		return Ok(task);
+	}
 
-    [HttpPost("create")]
-    public async Task<IActionResult> CreateAsync(CreateTaskDot taskDto, CancellationToken cancellationToken)
-    {
-        var taskId = await _mediator.Send(new CreateTaskCommand(taskDto.Title, taskDto.Description));
+	[HttpPost("create")]
+	public async Task<IActionResult> CreateAsync(CreateTaskDot taskDto)
+	{
+		var task = await _mediator.Send(new CreateTaskCommand(taskDto.Title, taskDto.Description));
 
-        if (taskId == Guid.Empty)
-        {
-            return StatusCode(500, "Unable to create task");
-        }
+		if (task == null)
+		{
+			return StatusCode(500, "Unable to create task");
+		}
 
-        return CreatedAtAction("Task", new { id = taskId });
-    }
+		return CreatedAtAction(nameof(GetById), new { id = task.Id }, task);
+	}
+
+	[HttpPatch("update")]
+	public async Task<IActionResult> UpdateAsync([FromBody] TaskDto taskDto)
+	{
+		var updatedTaskDto = await _mediator.Send(new UpdateTaskCommand(Guid.Empty, taskDto.Title, taskDto.Description));
+
+		if (updatedTaskDto == null)
+		{
+			return null;
+		}
+
+		//return Ok(updatedTaskDto);
+		return NoContent();
+	}
+
+	[HttpDelete("delete/{taskId}")]
+	public async Task<IActionResult> DeleteAsync(Guid taskId)
+	{
+		var isDeleted = await _mediator.Send(new DeleteTaskCommand(taskId));
+
+		if (isDeleted)
+		{
+			return NoContent();
+		}
+
+		return StatusCode(500, $"Unable to delete task: {taskId}");
+	}
 }

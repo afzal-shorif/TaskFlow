@@ -8,9 +8,8 @@ namespace TaskFlow.Application;
 
 public static class ServiceConfiguration
 {
-	public static IServiceCollection AddApplicationDepencency(this IServiceCollection service)
+	public static IServiceCollection AddApplicationDependcency(this IServiceCollection service)
 	{
-		service.AddDbServiceConfiguration();
 		service.AddScoped<ICurrentUserService, CurrentUserService>();
 		service.AddScoped<IPasswordHasher<UserEntity>, PasswordHasher<UserEntity>>();
 

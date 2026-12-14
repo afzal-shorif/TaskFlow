@@ -25,12 +25,10 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 			Id = Guid.Empty,
 			Name = request.Name,
 			Email = request.Email,
-			Password = "",
 			CreatedAt = DateTimeOffset.UtcNow,
 		};
 
-		var hashedPassword = _passwordHasher.HashPassword(user, request.Password);
-		user.Password = hashedPassword;
+		user.Password = _passwordHasher.HashPassword(user, request.Password);
 
 		await _db.AddAsync(user);
 		await _db.SaveChangesAsync();

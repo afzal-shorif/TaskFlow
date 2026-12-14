@@ -1,11 +1,16 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TaskFlow.Domain.Entities;
 
 namespace TaskFlow.Infrastructure;
 
 public static class DbServiceConfiguration
 {
-    public static void AddDbServiceConfiguration(this IServiceCollection service)
-    {
-        service.AddDbContext<AppDbContext>(option => { });
-    }
+	public static IServiceCollection AddInfrastructureDependency(this IServiceCollection service)
+	{
+		service.AddDbContext<AppDbContext>(options => { });
+		service.AddScoped<DbInitializer>();
+
+		return service;
+	}
 }

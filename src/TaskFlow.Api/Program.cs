@@ -1,13 +1,16 @@
-using TaskFlow.Application;
-using TaskFlow.Application.Commands;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+
+using TaskFlow.Application;
+using TaskFlow.Infrastructure;
+using TaskFlow.Application.Commands;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddSwaggerGen();
-
+//builder.Services.AddOpenApi();
 builder.Services.AddMediatR(options =>
 {
 	options.LicenseKey = "";
@@ -15,7 +18,10 @@ builder.Services.AddMediatR(options =>
 });
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddApplicationDepencency();
+
+builder.Services.AddApplicationDependcency();
+
+builder.Services.AddInfrastructureDependency();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
@@ -31,6 +37,29 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 	};
 });
 
+builder.Services.AddSwaggerGen(options =>
+{
+	options.SwaggerDoc("v1", new OpenApiInfo
+	{
+		Title = "TaskFlow API",
+		Version = "v1"
+	});
+
+	options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
+	{
+		Type = SecuritySchemeType.Http,
+		Scheme = "bearer",
+		BearerFormat = "jwt",
+		Description = "JWT Authentication header"
+	});
+
+	options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+	{
+		[new OpenApiSecuritySchemeReference("bearer", document)] = []
+	});
+});
+
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -41,10 +70,21 @@ if (app.Environment.IsDevelopment())
 		options.SwaggerEndpoint("/swagger/v1/swagger.json", "v1");
 		options.RoutePrefix = "";
 	});
+
+	app.MapOpenApi();
 }
 
 app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();
+
+using (var scope = app.Services.CreateScope())
+{
+	var dbInitializer = scope.ServiceProvider.GetRequiredService<DbInitializer>();
+
+	dbInitializer.SeedAdminUserAsync();
+
+	// TODO: For dev environment, we will seed some fake data here
+}
 
 app.Run();
