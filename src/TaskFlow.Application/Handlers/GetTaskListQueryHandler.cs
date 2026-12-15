@@ -20,7 +20,11 @@ public class GetTaskListQueryHandler : IRequestHandler<GetTaskListQuery, IEnumer
 		{
 			Id = t.Id,
 			Title = t.Title,
-			Description = t.Description
+			Description = t.Description,
+			CreatedBy = t.CreatedBy,
+			CreatedAt = t.CreatedAt,
+			UpdatedBy = t.UpdatedBy,
+			UpdatedAt = t.UpdatedAt
 		}).ToList();
 
 		return tasks;

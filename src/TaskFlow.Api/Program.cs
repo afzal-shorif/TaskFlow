@@ -3,9 +3,13 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
+using MediatR;
+
 using TaskFlow.Application;
-using TaskFlow.Infrastructure;
 using TaskFlow.Application.Commands;
+using TaskFlow.Application.Behavior;
+using TaskFlow.Infrastructure;
+using TaskFlow.Model;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +19,10 @@ builder.Services.AddMediatR(options =>
 {
 	options.LicenseKey = "";
 	options.RegisterServicesFromAssembly(typeof(CreateTaskCommand).Assembly);
+	options.AddBehavior<
+		IPipelineBehavior<UpdateTaskCommand, TaskDto>,
+		UpdateTaskValidateBehavior
+	>();
 });
 
 builder.Services.AddHttpContextAccessor();

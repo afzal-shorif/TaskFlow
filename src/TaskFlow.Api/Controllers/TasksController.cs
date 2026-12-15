@@ -56,11 +56,17 @@ public class TasksController : ControllerBase
 	[HttpPatch("update")]
 	public async Task<IActionResult> UpdateAsync([FromBody] TaskDto taskDto)
 	{
-		var updatedTaskDto = await _mediator.Send(new UpdateTaskCommand(Guid.Empty, taskDto.Title, taskDto.Description));
+		var updatedTaskDto = await _mediator.Send(
+			new UpdateTaskCommand(
+				taskDto.Id,
+				taskDto.Title,
+				taskDto.Description
+			)
+		);
 
 		if (updatedTaskDto == null)
 		{
-			return null;
+			return StatusCode(500, $"Unable to update task: {taskDto.Id}");
 		}
 
 		//return Ok(updatedTaskDto);
